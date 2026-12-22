@@ -44,7 +44,7 @@ describe("readPlatformRole For You compose", () => {
     assert.deepEqual(composeMatrix(claimedRole!), { brothers: true, board: false, sgarlata: false });
     assert.deepEqual(composeMatrix(lockerRole!), { brothers: true, board: false, sgarlata: false });
     assert.deepEqual(composeMatrix(boardRole!), { brothers: true, board: true, sgarlata: false });
-    assert.deepEqual(composeMatrix(adminRole!), { brothers: true, board: true, sgarlata: true });
+    assert.deepEqual(composeMatrix(adminRole!), { brothers: true, board: true, sgarlata: false });
 
     assert.equal(canPostBrothers(claimedRole!), true);
     assert.equal(canPostBoardSection(claimedRole!), false);

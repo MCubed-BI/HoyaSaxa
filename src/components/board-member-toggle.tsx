@@ -49,7 +49,7 @@ export function BoardMemberToggle({
           <p className="font-medium text-navy">Board member</p>
           <p className="text-muted-foreground">
             {board
-              ? "Can post Message from the Board. Cannot compose From Sgarlata."
+              ? "Can post Message from the Board. Cannot compose From Your Headcoach."
               : "Alum Mode only — grant Board to add Message from the Board."}
           </p>
         </div>

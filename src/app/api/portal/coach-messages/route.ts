@@ -8,8 +8,14 @@ import { getCurrentViewer } from "@/lib/viewer";
 export async function POST(request: Request) {
   const viewer = await getCurrentViewer();
   if (!viewer) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!canPostSgarlataOrCoachBoard(viewer.platformRole)) {
-    return NextResponse.redirect(new URL("/message", request.url), { status: 303 });
+  if (
+    !canPostSgarlataOrCoachBoard(viewer.platformRole, {
+      username: viewer.username,
+      label: viewer.label,
+      name: viewer.label,
+    })
+  ) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const form = await request.formData();

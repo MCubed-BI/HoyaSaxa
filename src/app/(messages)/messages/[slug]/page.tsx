@@ -74,8 +74,8 @@ export default async function MessageChannelPage({
               ? "Private direct message. Only the two of you can read or send."
               : channel.description ||
                 (canPost
-                  ? "Admin can post From Sgarlata. Board and alumni can read this channel."
-                  : "Read only. Board and Alum cannot compose From Sgarlata.")
+                  ? "HeadCoach can post From Your Headcoach. Everyone else can read this channel."
+                  : "Read only. Only the HeadCoach account can post From Your Headcoach.")
           }
           actions={
             channel.kind === "official" ? (

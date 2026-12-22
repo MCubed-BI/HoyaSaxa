@@ -7,7 +7,14 @@ export type AccessMode = (typeof ACCESS_MODES)[number];
 export const DEFAULT_BOARD_USERNAME = "Lars";
 export const DEFAULT_BOARD_PREVIEW_USERNAME = "Board";
 export const DEFAULT_ALUM_PREVIEW_USERNAME = "Alum";
-export const DEFAULT_ADMIN_USERNAMES = ["Lars", "Sgarlata", "Mike", "Michael", "Michael Kasten"] as const;
+export const DEFAULT_ADMIN_USERNAMES = [
+  "Lars",
+  "Sgarlata",
+  "Mike",
+  "Michael",
+  "Michael Kasten",
+  "HeadCoach",
+] as const;
 
 const ROLE_PRECEDENCE: Role[] = ["owner", "coach", "board", "alum"];
 
@@ -37,12 +44,12 @@ export function normalizeStaffRole(value: string | null | undefined): Role | nul
   return null;
 }
 
-/** Env + coach username. `HOYA_ADMIN_USERNAMES` overrides the seeded Admin list when set. */
+/** Env + coach username. `HOYA_ADMIN_USERNAMES` overrides the seeded Admin list when set. HeadCoach always stays Admin. */
 export function adminUsernamesFromEnv(coachUsername: string) {
   const listed = parseCsvEnv(process.env.HOYA_ADMIN_USERNAMES);
   const admins = listed.length ? listed : [...DEFAULT_ADMIN_USERNAMES];
   const owners = parseCsvEnv(process.env.HOYA_OWNER_USERNAMES);
-  return uniqueUsernames([coachUsername, ...admins, ...owners]);
+  return uniqueUsernames([coachUsername, ...admins, ...owners, "HeadCoach"]);
 }
 
 export function staffUsernamesFromEnv(coachUsername: string) {
@@ -102,6 +109,7 @@ export function canUseAlumEmailBlast(role: Role) {
   return role === "alum" || role === "board";
 }
 
+/** Legacy admin-role helper. Prefer `canPostHeadCoachSpots` for From Your Headcoach. */
 export function canPostCoachMessage(role: Role) {
   return isAdminRole(role);
 }

@@ -6,8 +6,8 @@
  *   - alum / board: `hoya_alum_session` (`{ v:1, role:"alum"|"board", ... }` or locker preview)
  *
  * Platform roles (this module): `admin` | `board` | `alum`
- *   - admin  — see / post every For You section (brothers, board, sgarlata) + profile.
- *              Staff tools still need `ga_session`.
+ *   - admin  — see every For You section (brothers, board, sgarlata) + profile.
+ *              Staff tools still need `ga_session`. Only HeadCoach posts sgarlata.
  *   - board  — Alum capabilities + Message from the Board (`board` section). No Sgarlata compose.
  *              Granted via Admin toggle → `staff_roles` (`assignedRole=board`).
  *   - alum   — claim/login unlocks For You Brothers, directory, /me photo edit; Verified Hoya.
@@ -16,6 +16,7 @@
  * Seeded admins: Lars (board cookie), Sgarlata / Hoyas (coach session),
  * Michael Kasten / Mike (alum id c8fc1d9c-d5a7-445d-8e59-b2bddd53d136).
  */
+import { isHeadCoachIdentity, HEAD_COACH_USERNAME, type HeadCoachIdentity } from "@/lib/head-coach";
 import { DEFAULT_ADMIN_USERNAMES, parseCsvEnv, type Role } from "@/lib/roles";
 
 export const PLATFORM_ROLES = ["admin", "board", "alum"] as const;
@@ -45,18 +46,25 @@ export const SEED_ADMINS = {
     names: ["Michael Kasten", "Mike Kasten", "Mike"],
     sessionRole: "alum" as const,
   },
+  headCoach: {
+    usernames: [HEAD_COACH_USERNAME],
+    names: [HEAD_COACH_USERNAME],
+    sessionRole: "coach" as const,
+  },
 } as const;
 
 const SEED_ADMIN_USERNAMES = uniqueLower([
   ...SEED_ADMINS.lars.usernames,
   ...SEED_ADMINS.sgarlata.usernames,
   ...SEED_ADMINS.mike.usernames,
+  ...SEED_ADMINS.headCoach.usernames,
 ]);
 
 const SEED_ADMIN_NAMES = uniqueLower([
   ...SEED_ADMINS.lars.names,
   ...SEED_ADMINS.sgarlata.names,
   ...SEED_ADMINS.mike.names,
+  ...SEED_ADMINS.headCoach.names,
 ]);
 
 export type PlatformIdentity = {
@@ -91,11 +99,11 @@ export function isSeedAdminAlumniId(alumniId: string | null | undefined) {
   return Boolean(alumniId && alumniId.trim().toLowerCase() === SEED_ADMIN_ALUMNI_ID);
 }
 
-/** Usernames treated as Admin. `HOYA_ADMIN_USERNAMES` replaces the seed list when set. */
+/** Usernames treated as Admin. `HOYA_ADMIN_USERNAMES` replaces the seed list when set. HeadCoach always stays Admin. */
 export function platformAdminUsernames() {
   const listed = parseCsvEnv(process.env.HOYA_ADMIN_USERNAMES);
-  if (listed.length) return uniqueLower(listed);
-  return uniqueLower([...SEED_ADMIN_USERNAMES, ...DEFAULT_ADMIN_USERNAMES]);
+  if (listed.length) return uniqueLower([...listed, HEAD_COACH_USERNAME]);
+  return uniqueLower([...SEED_ADMIN_USERNAMES, ...DEFAULT_ADMIN_USERNAMES, HEAD_COACH_USERNAME]);
 }
 
 export function isSeedAdminIdentity(identity: PlatformIdentity) {
@@ -151,9 +159,9 @@ export function canSeeEverything(role: PlatformRole) {
   return role === "admin";
 }
 
-/** Admin only. Board / Alum never compose From Sgarlata. */
-export function canPostSgarlataOrCoachBoard(role: PlatformRole) {
-  return role === "admin";
+/** HeadCoach admin only. Other admins, Board, and Alum never compose From Sgarlata. */
+export function canPostSgarlataOrCoachBoard(role: PlatformRole, identity?: HeadCoachIdentity | null) {
+  return role === "admin" && isHeadCoachIdentity(identity);
 }
 
 /** Events are not For You sections — Admin, Board, and Alum may post them. */

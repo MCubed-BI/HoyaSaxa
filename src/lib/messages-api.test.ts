@@ -146,7 +146,18 @@ describe("message JSON access", () => {
       status: 403,
       error: "Forbidden",
     });
-    assert.equal(jsonAccessDenied({ viewer: staff, channel: sgarlata, action: "post" }), null);
+    assert.deepEqual(jsonAccessDenied({ viewer: staff, channel: sgarlata, action: "post" }), {
+      status: 403,
+      error: "Forbidden",
+    });
+    assert.equal(
+      jsonAccessDenied({
+        viewer: { ...staff, label: "HeadCoach", viewerKey: "staff:headcoach" },
+        channel: sgarlata,
+        action: "post",
+      }),
+      null,
+    );
   });
 });
 

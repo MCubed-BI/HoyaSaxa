@@ -30,7 +30,7 @@ Viewer (`getCurrentViewer`) has `platformRole`. Locker viewer has `canPostNewsfl
 
 | Platform role | Who | Can do |
 | --- | --- | --- |
-| `admin` | Staff `ga_session`; `ADMIN_EMAILS`; `staff_roles.role=admin`; seeds below | See / post every For You section (`brothers`, `board`, `sgarlata`); edit any profile photos |
+| `admin` | Staff `ga_session`; `ADMIN_EMAILS`; `staff_roles.role=admin`; seeds below | See every For You section (`brothers`, `board`, `sgarlata`); post Brothers / Board; only **HeadCoach** posts `sgarlata`; edit any profile photos |
 | `board` | Cookie `role=board` or Admin toggle → `staff_roles.role=board` | Alum capabilities + Message from the Board. No Sgarlata compose |
 | `alum` | Claim / login `hoya_alum_session` `role=alum` | Full Alum Mode: For You Brothers, Directory, /me photos, Verified Hoya; can post events |
 
@@ -39,6 +39,7 @@ Viewer (`getCurrentViewer`) has `platformRole`. Locker viewer has `canPostNewsfl
 - Lars — Admin (staff `ga_session` / seed username)
 - Sgarlata / `Hoyas` — coach session
 - Michael Kasten / Mike — alum id `c8fc1d9c-d5a7-445d-8e59-b2bddd53d136`
+- HeadCoach — full admin; only account that can post From Your Headcoach (`HeadCoach` / `Sgar35`)
 
 Board preview username is `Board`. **Board cannot compose Sgarlata.**
 

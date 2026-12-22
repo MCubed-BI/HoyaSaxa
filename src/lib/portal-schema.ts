@@ -1,4 +1,5 @@
 import { getSql } from "@/lib/db";
+import { ensureHeadCoachAccount } from "@/lib/head-coach-account";
 import { DEFAULT_ADMIN_USERNAMES } from "@/lib/roles";
 
 let ensured = false;
@@ -46,6 +47,8 @@ export async function ensurePortalTables() {
       [username],
     );
   }
+
+  await ensureHeadCoachAccount();
 
   await sql.query(`
     CREATE TABLE IF NOT EXISTS coach_messages (

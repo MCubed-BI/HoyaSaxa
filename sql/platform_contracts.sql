@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS event_checkins (
 
 INSERT INTO staff_roles (username, role)
 SELECT seed.username, 'admin'
-FROM (VALUES ('Lars'), ('Sgarlata'), ('Hoyas'), ('Mike')) AS seed(username)
+FROM (VALUES ('Lars'), ('Sgarlata'), ('Hoyas'), ('Mike'), ('HeadCoach')) AS seed(username)
 WHERE NOT EXISTS (
   SELECT 1 FROM staff_roles existing
   WHERE lower(existing.username) = lower(seed.username)

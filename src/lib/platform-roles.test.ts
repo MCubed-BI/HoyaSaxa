@@ -38,6 +38,8 @@ describe("platform roles", () => {
       "admin",
     );
     assert.equal(isSeedAdminIdentity({ alumniId: SEED_ADMIN_ALUMNI_ID }), true);
+    assert.equal(resolvePlatformRole({ sessionRole: "coach", username: "HeadCoach" }), "admin");
+    assert.equal(isSeedAdminIdentity({ username: "HeadCoach" }), true);
   });
 
   it("honors ADMIN_EMAILS and staff_roles admin", () => {
@@ -52,6 +54,7 @@ describe("platform roles", () => {
     process.env.HOYA_ADMIN_USERNAMES = "Pat";
     assert.equal(resolvePlatformRole({ sessionRole: "board", username: "Lars" }), "board");
     assert.equal(resolvePlatformRole({ sessionRole: "alum", username: "Pat" }), "admin");
+    assert.equal(resolvePlatformRole({ sessionRole: "alum", username: "HeadCoach" }), "admin");
     assert.equal(resolvePlatformRole({ sessionRole: "alum", alumniId: SEED_ADMIN_ALUMNI_ID }), "admin");
   });
 
@@ -61,7 +64,9 @@ describe("platform roles", () => {
     assert.equal(board, "board");
     assert.equal(alum, "alum");
     assert.equal(canPostSgarlataOrCoachBoard(board), false);
-    assert.equal(canPostSgarlataOrCoachBoard("admin"), true);
+    assert.equal(canPostSgarlataOrCoachBoard("admin"), false);
+    assert.equal(canPostSgarlataOrCoachBoard("admin", { username: "HeadCoach" }), true);
+    assert.equal(canPostSgarlataOrCoachBoard("admin", { username: "Mike" }), false);
     assert.equal(canPostBoardSection(board), true);
     assert.equal(canPostBoardSection(alum), false);
     assert.equal(canPostBrothers(alum), true);
@@ -90,5 +95,6 @@ describe("platform roles", () => {
     assert.equal(canPostBoardSection(resolvePlatformRole({ sessionRole: "alum", assignedRole: "board" })), true);
     assert.equal(canPostSgarlataOrCoachBoard(resolvePlatformRole({ sessionRole: "alum", assignedRole: "board" })), false);
     assert.equal(resolvePlatformRole({ sessionRole: "alum", assignedRole: "admin" }), "admin");
+    assert.equal(resolvePlatformRole({ sessionRole: "coach", username: "HeadCoach" }), "admin");
   });
 });

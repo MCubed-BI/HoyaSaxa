@@ -29,7 +29,7 @@ export default async function AdminBoardPage() {
         <PageHeader
           eyebrow="Admin"
           title="Board grants"
-          description="Toggle Board member on a claimed roster row. Board gets Alum Mode plus Message from the Board. From Sgarlata stays Admin only."
+          description="Toggle Board member on a claimed roster row. Board gets Alum Mode plus Message from the Board. From Your Headcoach stays HeadCoach only."
         />
         <StatusCard
           title="How Admin grants Board"

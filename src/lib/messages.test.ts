@@ -101,7 +101,8 @@ describe("messages path gate", () => {
   });
 
   it("lets staff post to Sgarlata and keeps alums read-only", () => {
-    assert.equal(canPostSgarlata({ kind: "staff", label: "Staff", viewerKey: "staff", canPost: true }), true);
+    assert.equal(canPostSgarlata({ kind: "staff", label: "HeadCoach", viewerKey: "staff:headcoach", canPost: true }), true);
+    assert.equal(canPostSgarlata({ kind: "staff", label: "Hoyas", viewerKey: "staff", canPost: true }), false);
     assert.equal(canPostSgarlata({ kind: "staff", label: "Board", viewerKey: "staff:board", canPost: false }), false);
     assert.equal(canPostSgarlata({ kind: "alum", label: "Alumnus", viewerKey: "alum:x", canPost: false }), false);
     assert.equal(lockerAccountId("Pat@Hoyas.edu"), "locker:pat@hoyas.edu");
@@ -242,7 +243,14 @@ describe("alum to Hoya profile DM", () => {
     assert.equal(canPostToMessageChannel(adminDm, staff), true);
     assert.equal(canPostToMessageChannel(adminDm, alum), false);
     assert.equal(canViewMessageChannel(adminDm, staff), true);
-    assert.equal(canPostToMessageChannel({ kind: "official", slug: "sgarlata" }, staff), true);
+    assert.equal(canPostToMessageChannel({ kind: "official", slug: "sgarlata" }, staff), false);
+    assert.equal(
+      canPostToMessageChannel(
+        { kind: "official", slug: "sgarlata" },
+        { ...staff, label: "HeadCoach", viewerKey: "staff:headcoach" },
+      ),
+      true,
+    );
     assert.equal(canPostToMessageChannel({ kind: "official", slug: "sgarlata" }, alum), false);
     assert.equal(dmDisplayName(dm, patrick), "Tim Barnes");
     assert.equal(dmDisplayName(dm, tim), "Patrick Finnegan");

@@ -7,8 +7,9 @@
  * Who can post:
  *   - brothers — alum, board, admin
  *   - board    — board, admin  (Message from the Board / Newsflash writes)
- *   - sgarlata — admin only (every For You section for admin)
+ *   - sgarlata — HeadCoach admin only (From Your Headcoach / From Sgarlata)
  */
+import type { HeadCoachIdentity } from "@/lib/head-coach";
 import {
   canPostBoardSection,
   canPostBrothers,
@@ -66,16 +67,24 @@ export function feedSectionPath(section: FeedSection | typeof LEGACY_NEWSFLASH_S
   return FEED_SECTION_PATHS[section];
 }
 
-export function canPostToFeedSection(role: PlatformRole, section: FeedSection) {
-  if (section === "sgarlata") return canPostSgarlataOrCoachBoard(role);
+export function canPostToFeedSection(
+  role: PlatformRole,
+  section: FeedSection,
+  poster?: HeadCoachIdentity | null,
+) {
+  if (section === "sgarlata") return canPostSgarlataOrCoachBoard(role, poster);
   if (section === "board") return canPostBoardSection(role);
   return canPostBrothers(role);
 }
 
-export function deniedFeedSectionMessage(role: PlatformRole, section: FeedSection) {
-  if (canPostToFeedSection(role, section)) return null;
+export function deniedFeedSectionMessage(
+  role: PlatformRole,
+  section: FeedSection,
+  poster?: HeadCoachIdentity | null,
+) {
+  if (canPostToFeedSection(role, section, poster)) return null;
   if (section === "sgarlata") {
-    return "Only admin (coach session, ADMIN_EMAILS, or seeded admins) can post to From Sgarlata.";
+    return "Only the HeadCoach account can post to From Your Headcoach.";
   }
   if (section === "board") {
     return "Only board and admin can post to the Board section.";
