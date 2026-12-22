@@ -2,6 +2,7 @@ import { ALUM_SESSION_COOKIE, isPreviewAlumniId, readAlumSession } from "@/lib/a
 import { readAlumniSessionFromCookies } from "@/lib/alumni-auth";
 import { SESSION_COOKIE, getCoachCredentials, getSessionUsername } from "@/lib/auth";
 import { HOYA_ALUM_SESSION_COOKIE, readHoyaAlumSession } from "@/lib/hoya-alum-session";
+import { isHeadCoachUsername } from "@/lib/head-coach";
 import { resolvePlatformRole } from "@/lib/platform-roles";
 import { resolveRoleFromEnv, type AccessMode, type Role } from "@/lib/roles";
 
@@ -115,9 +116,9 @@ export function resolveCookieAccess(cookies: CookieReader): RequestAccess | null
   return null;
 }
 
-/** Admin (including seeded Lars / Sgarlata / Mike) may compose Sgarlata. Board cannot. */
+/** Only the HeadCoach admin account may compose Sgarlata / coach-message spots. */
 export function canPostCoachCompose(access: RequestAccess | null | undefined) {
-  return Boolean(access && access.mode === "admin");
+  return Boolean(access && access.mode === "admin" && isHeadCoachUsername(access.label));
 }
 
 /** Middleware + API gate. Board/Alum may read Sgarlata; only Admin may POST compose. */

@@ -94,12 +94,10 @@ export async function POST(request: Request) {
     }
     return NextResponse.json({ error: "section must be brothers | board | sgarlata" }, { status: 400 });
   }
-  if (!canPostToFeedSection(viewer.platformRole, section)) {
-    if (input.wantsRedirect) {
-      return NextResponse.redirect(new URL(next, request.url), { status: 303 });
-    }
+  const poster = { username: viewer.username, label: viewer.label, name: viewer.label };
+  if (!canPostToFeedSection(viewer.platformRole, section, poster)) {
     return NextResponse.json(
-      { error: deniedFeedSectionMessage(viewer.platformRole, section) },
+      { error: deniedFeedSectionMessage(viewer.platformRole, section, poster) },
       { status: 403 },
     );
   }

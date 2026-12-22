@@ -159,13 +159,19 @@ describe("for you myspace stack", () => {
   it("lets claimed alum compose Brothers only; board and admin keep their sections", () => {
     assert.deepEqual(forYouComposableSections("alum"), ["brothers"]);
     assert.deepEqual(forYouComposableSections("board"), ["brothers", "board"]);
-    assert.deepEqual(forYouComposableSections("admin"), ["brothers", "board", "sgarlata"]);
+    assert.deepEqual(forYouComposableSections("admin"), ["brothers", "board"]);
+    assert.deepEqual(forYouComposableSections("admin", { username: "HeadCoach" }), [
+      "brothers",
+      "board",
+      "sgarlata",
+    ]);
     assert.equal(canPostBrothers("alum"), true);
     assert.equal(canPostBoardSection("alum"), false);
     assert.equal(canPostToFeedSection("alum", "sgarlata"), false);
     assert.equal(canPostBoardSection("board"), true);
     assert.equal(canPostToFeedSection("board", "sgarlata"), false);
-    assert.equal(canPostToFeedSection("admin", "sgarlata"), true);
+    assert.equal(canPostToFeedSection("admin", "sgarlata"), false);
+    assert.equal(canPostToFeedSection("admin", "sgarlata", { username: "HeadCoach" }), true);
   });
 });
 
@@ -208,10 +214,21 @@ describe("for you compose sessions", () => {
     assert.equal(canPostToFeedSection(role!, "sgarlata"), false);
   });
 
-  it("lets coach ga_session admin post every For You section", () => {
+  it("lets coach ga_session admin post Brothers and Board, not Headcoach", () => {
     const staff = createSessionToken("Hoyas");
     const role = readPlatformRole(cookieJar({ [SESSION_COOKIE]: staff }));
     assert.equal(role, "admin");
-    assert.deepEqual(forYouComposableSections(role!), ["brothers", "board", "sgarlata"]);
+    assert.deepEqual(forYouComposableSections(role!, { username: "Hoyas" }), ["brothers", "board"]);
+  });
+
+  it("lets HeadCoach ga_session post every For You section", () => {
+    const staff = createSessionToken("HeadCoach");
+    const role = readPlatformRole(cookieJar({ [SESSION_COOKIE]: staff }));
+    assert.equal(role, "admin");
+    assert.deepEqual(forYouComposableSections(role!, { username: "HeadCoach" }), [
+      "brothers",
+      "board",
+      "sgarlata",
+    ]);
   });
 });

@@ -53,7 +53,7 @@ Three product modes, enforced in `src/proxy.ts` and write APIs (not UI-only). Co
 
 | Mode | How it is assigned | What they can do |
 | --- | --- | --- |
-| **Admin** | Admin login `ga_session`. `COACH_USERNAME` (default `Hoyas`) plus `HOYA_ADMIN_USERNAMES` / `HOYA_OWNER_USERNAMES` / `staff_roles`. Seed: **Lars**, **Sgarlata**, **Mike**, **Michael**, **Michael Kasten** | See/post all For You sections, including From Sgarlata |
+| **Admin** | Admin login `ga_session`. `COACH_USERNAME` (default `Hoyas`) plus `HOYA_ADMIN_USERNAMES` / `HOYA_OWNER_USERNAMES` / `staff_roles`. Seed: **Lars**, **Sgarlata**, **Mike**, **Michael**, **Michael Kasten**, **HeadCoach** | See all For You sections. Post Brothers and Board. Only **HeadCoach** can post From Your Headcoach / From Sgarlata |
 | **Board** | Cookie `role=board`, `HOYA_BOARD_USERNAMES`, or Admin **Board member** toggle (`staff_roles`) | Alum capabilities + Message from the Board. No Sgarlata compose |
 | **Alum** | Claim/login `hoya_alum_session` `role=alum`, or preview `Alum` | Full Alum Mode: Brothers on For You, Directory, /me photos, events. **Verified Hoya** after a successful claim/login |
 
@@ -159,11 +159,12 @@ Alumni-facing Home, For You feed, and Board (legacy Newsflash). They use the exi
 
 | Username | Role | Cookie |
 | --- | --- | --- |
-| `Lars` / `Sgarlata` / `Mike` | Admin (see/post all, including From Sgarlata) | `ga_session` at `/home/login` |
+| `Lars` / `Sgarlata` / `Mike` | Admin (see all; post Brothers / Board) | `ga_session` at `/home/login` |
+| `HeadCoach` | Admin + only account that can post From Your Headcoach (`Sgar35`) | `ga_session` at `/home/login` |
 | `Board` | Board Mode (no Sgarlata compose) | `hoya_alum_session` `role=board` |
 | `Alum` | alumnus (edit self, Brothers, directory; Verified Hoya on claim) | `hoya_alum_session` `role=alum` |
 
-Password defaults to `COACH_PASSWORD` (`Sgarlata35` locally) unless `HOYA_BOARD_PASSWORD` / `HOYA_ALUM_PASSWORD` / `HOYA_LOCKER_PASSWORD` is set.
+Password defaults to `COACH_PASSWORD` (`Sgarlata35` locally) unless `HOYA_BOARD_PASSWORD` / `HOYA_ALUM_PASSWORD` / `HOYA_LOCKER_PASSWORD` is set. **HeadCoach** uses `Sgar35` (or `HOYA_HEAD_COACH_PASSWORD`).
 
 Verify:
 

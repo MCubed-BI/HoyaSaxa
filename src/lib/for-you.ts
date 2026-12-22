@@ -9,6 +9,7 @@ import {
   canonicalizeFeedSection,
   type FeedSection,
 } from "@/lib/feed-sections";
+import type { HeadCoachIdentity } from "@/lib/head-coach";
 import type { PlatformRole } from "@/lib/platform-roles";
 
 export { FEED_SECTIONS };
@@ -39,10 +40,10 @@ export type ForYouIdentity = {
 
 /**
  * For You compose boxes. Same ACL as `POST /api/feed/posts` —
- * `canPostToFeedSection` (alum → brothers; board → brothers+board; admin → all).
+ * alum → brothers; board → brothers+board; HeadCoach admin → all including sgarlata.
  */
-export function forYouComposableSections(role: PlatformRole): FeedSection[] {
-  return FEED_SECTIONS.filter((section) => canPostToFeedSection(role, section));
+export function forYouComposableSections(role: PlatformRole, poster?: HeadCoachIdentity | null): FeedSection[] {
+  return FEED_SECTIONS.filter((section) => canPostToFeedSection(role, section, poster));
 }
 
 export const FOR_YOU_FILTERS = ["all", "brothers", "board", "sgarlata"] as const;
@@ -89,7 +90,7 @@ export function forYouEmptyCopy(section: FeedSection) {
   if (section === "board") {
     return "When the Georgetown Board publishes, alumni will see it here.";
   }
-  return "When Coach Sgarlata or the staff post, the note will show here.";
+  return "When the Head Coach posts, the note will show here.";
 }
 
 export function feedPostToCard(post: FeedPost): ForYouCardPost {

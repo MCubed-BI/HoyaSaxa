@@ -37,7 +37,10 @@ function Section({
   return (
     <section id={section} className={sectionClass(section)}>
       <h2 className="for-you__section-label">{forYouHeading(section)}</h2>
-      {canPostToFeedSection(viewer.platformRole, section) ? (
+      {canPostToFeedSection(viewer.platformRole, section, {
+        username: viewer.label,
+        label: viewer.label,
+      }) ? (
         <ForYouComposer section={section} next={forYouFilterHref(section)} />
       ) : null}
       {posts.length === 0 ? (

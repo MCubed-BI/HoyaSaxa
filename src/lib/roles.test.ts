@@ -54,6 +54,7 @@ describe("roles", () => {
     assert.equal(resolveRoleFromEnv("Sgarlata", "Hoyas"), "owner");
     assert.equal(resolveRoleFromEnv("Mike", "Hoyas"), "owner");
     assert.equal(resolveRoleFromEnv("Michael Kasten", "Hoyas"), "owner");
+    assert.equal(resolveRoleFromEnv("HeadCoach", "Hoyas"), "owner");
     assert.equal(resolveRoleFromEnv("Board", "Hoyas"), "board");
     assert.equal(resolveRoleFromEnv("Alum", "Hoyas"), "alum");
   });
@@ -65,6 +66,7 @@ describe("roles", () => {
     assert.equal(resolveRoleFromEnv("Pat", "Hoyas"), "owner");
     assert.equal(resolveRoleFromEnv("Lars", "Hoyas"), "board");
     assert.equal(resolveRoleFromEnv("Hoyas", "Hoyas"), "owner");
+    assert.equal(resolveRoleFromEnv("HeadCoach", "Hoyas"), "owner");
     process.env.HOYA_ADMIN_USERNAMES = "";
     assert.equal(resolveRoleFromEnv("Lars", "Hoyas"), "owner");
   });
@@ -92,7 +94,7 @@ describe("roles", () => {
     );
     assert.equal(
       allowRequest({ role: "owner", mode: "admin", source: "staff", label: "Lars", alumniId: null, verifiedHoya: false }, "/api/messages/channels/sgarlata/posts", "POST"),
-      true,
+      false,
     );
     assert.equal(
       allowRequest(
@@ -104,6 +106,14 @@ describe("roles", () => {
           alumniId: "c8fc1d9c-d5a7-445d-8e59-b2bddd53d136",
           verifiedHoya: true,
         },
+        "/api/messages/channels/sgarlata/posts",
+        "POST",
+      ),
+      false,
+    );
+    assert.equal(
+      allowRequest(
+        { role: "owner", mode: "admin", source: "staff", label: "HeadCoach", alumniId: null, verifiedHoya: false },
         "/api/messages/channels/sgarlata/posts",
         "POST",
       ),

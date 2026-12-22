@@ -16,7 +16,7 @@ const COPY: Record<FeedSection, { submit: string; title?: string; placeholder: s
     titleRequired: true,
   },
   sgarlata: {
-    submit: "Post from staff",
+    submit: "Post from Head Coach",
     title: "Title",
     placeholder: "Write the note alumni will read.",
   },

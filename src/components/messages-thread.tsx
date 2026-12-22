@@ -404,7 +404,7 @@ export function MessagesThread({
         </form>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">
-          Board and alumni can read this channel. Only Admin can compose From Sgarlata.
+          Board, alumni, and other admins can read this channel. Only HeadCoach can post here.
         </p>
       )}
     </div>

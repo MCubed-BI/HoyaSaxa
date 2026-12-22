@@ -4,7 +4,7 @@ Admin, Board, and Alum are enforced in `src/proxy.ts` (Next.js request gate) and
 
 ## How a session becomes Admin / Board / Alum
 
-1. **Admin** — `ga_session` staff cookie. Usernames come from the coach gate (`COACH_USERNAME`, default `Hoyas`) plus the Admin list. Seeded Admin usernames: **Lars**, **Sgarlata**, **Mike**, **Michael**, **Michael Kasten**. They can see/post everything, including From Sgarlata / Message from Head Coach.
+1. **Admin** — `ga_session` staff cookie. Usernames come from the coach gate (`COACH_USERNAME`, default `Hoyas`) plus the Admin list. Seeded Admin usernames: **Lars**, **Sgarlata**, **Mike**, **Michael**, **Michael Kasten**, **HeadCoach**. They can see everything and post Brothers / Board. **Only HeadCoach** can post From Your Headcoach / From Sgarlata / coach messages (`HeadCoach` / `Sgar35`, hashed on `staff_roles.password_hash`).
 2. **Board** — `hoya_alum_session` with `role=board` (preview username `Board`, or any name in `HOYA_BOARD_USERNAMES` that is **not** on the Admin list). They can see/post locker and portal content except Sgarlata / coach compose. Middleware returns **403** on those compose POSTs.
 3. **Alum** — claim/login `hoya_alum_session` with `role=alum`. They can edit their own record (`/me`, `POST /api/alumni/update`), post Brothers on For You (`POST /api/locker/feed`), and search the directory. A successful claim or alumni login sets **Verified Hoya**.
 
@@ -53,9 +53,25 @@ VALUES ('NewAdmin', 'owner')
 ON CONFLICT DO NOTHING;
 ```
 
-`role` may be `owner`, `admin` (treated as owner), `coach`, or `board`. Unique on `lower(username)`. The app seeds the five Admin names into `staff_roles` on first portal table ensure.
+`role` may be `owner`, `admin` (treated as owner), `coach`, or `board`. Unique on `lower(username)`. The app seeds the Admin names (including **HeadCoach**) into `staff_roles` on first portal table ensure.
 
 Do not put an Admin username only in `HOYA_BOARD_USERNAMES` — Admin precedence will still win if they are also on the Admin/owner list.
+
+## HeadCoach account (From Your Headcoach)
+
+The **HeadCoach** login is a full admin with a unique password. It is auto-provisioned on the first portal table ensure (any request that touches `staff_roles` / coach messages) and again when `HeadCoach` signs in:
+
+- Username: `HeadCoach`
+- Password: `Sgar35` (override with `HOYA_HEAD_COACH_PASSWORD`)
+- Stored as `staff_roles.role=admin` plus a scrypt `password_hash` (`hashAlumniPassword`)
+
+Only this account can POST to:
+
+- For You **From Your Headcoach** (`section=sgarlata` via `POST /api/feed/posts`)
+- Official messages channel `POST /api/messages/channels/sgarlata/posts`
+- Legacy coach notes `POST /api/portal/coach-messages`
+
+Other admins, board, and alumni can still read those spots. HeadCoach keeps the rest of admin access (directory, blast, People, etc.).
 
 ## Add a Board user (no Sgarlata compose)
 
@@ -64,6 +80,6 @@ Do not put an Admin username only in `HOYA_BOARD_USERNAMES` — Admin precedence
 1. Sign in as Admin (`/login` Admin login, or a seeded Admin session).
 2. Open the alumnus in Directory → athlete profile, or go to `/admin`.
 3. Toggle **Board member**. That writes `staff_roles` (`alumni_id` + `role=board`).
-4. Board Mode is Alum capabilities plus **Message from the Board** (`board` feed section). From Sgarlata stays Admin only. The grant applies on the next page load (platform role overlay). Admin accounts cannot be demoted here.
+4. Board Mode is Alum capabilities plus **Message from the Board** (`board` feed section). From Your Headcoach stays **HeadCoach** only. The grant applies on the next page load (platform role overlay). Admin accounts cannot be demoted here.
 
 Env preview still works: set `HOYA_BOARD_USERNAMES=Board,Pat` (names that are **not** Admins). They share `COACH_PASSWORD` unless `HOYA_BOARD_PASSWORD` is set. Compose paths stay blocked in proxy + `POST /api/messages/channels/sgarlata/posts` + `POST /api/portal/coach-messages`.

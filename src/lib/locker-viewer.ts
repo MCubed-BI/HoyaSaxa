@@ -57,7 +57,10 @@ function lockerCapabilities(input: {
     platformRole,
     canPostNewsflash: canPostToFeedSection(platformRole, "board"),
     canPostBrothers: canPostToFeedSection(platformRole, "brothers"),
-    canPostSgarlata: canPostToFeedSection(platformRole, "sgarlata"),
+    canPostSgarlata: canPostToFeedSection(platformRole, "sgarlata", {
+      username: input.username ?? input.label,
+      label: input.label,
+    }),
     verifiedHoya: Boolean(input.verifiedHoya),
     mode: platformRole,
     roleLabel: platformRole === "board" || platformRole === "admin" ? platformRoleLabel(platformRole) : lockerRoleLabel(input.role),

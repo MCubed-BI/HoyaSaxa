@@ -8,6 +8,7 @@ import {
 import { SESSION_COOKIE, getCoachCredentials, getSessionUsername, isValidSessionToken } from "@/lib/auth";
 import { getDatabaseUrl } from "@/lib/db";
 import { canPostToFeedSection } from "@/lib/feed-sections";
+import { isHeadCoachUsername } from "@/lib/head-coach";
 import { readHoyaAlumSession } from "@/lib/hoya-alum-session";
 import { resolvePlatformRole } from "@/lib/platform-roles";
 import { lookupAlumniClaim } from "@/lib/portal-queries";
@@ -72,7 +73,7 @@ export function loginPathFor(pathname: string) {
 }
 
 export function canPostSgarlata(viewer: MessageViewer | null | undefined) {
-  return Boolean(viewer?.canPost);
+  return Boolean(viewer?.canPost && isHeadCoachUsername(viewer.label));
 }
 
 export function defaultAlumAccessCode() {
@@ -106,7 +107,7 @@ export async function getMessageViewer(): Promise<MessageViewer | null> {
     const role = staffUsername
       ? resolveRoleFromEnv(staffUsername, getCoachCredentials().username)
       : "coach";
-    const isAdmin = canPostCoachMessage(role);
+    const isAdmin = canPostCoachMessage(role) || isHeadCoachUsername(staffUsername);
     let alumniId = seedAlumniIdForLabel(staffUsername || "") ?? null;
     if (!alumniId && staffUsername && getDatabaseUrl()) {
       try {
@@ -119,7 +120,7 @@ export async function getMessageViewer(): Promise<MessageViewer | null> {
       kind: "staff",
       label: staffUsername || "Staff",
       viewerKey: staffUsername ? `staff:${staffUsername.toLowerCase()}` : "staff",
-      canPost: isAdmin,
+      canPost: isHeadCoachUsername(staffUsername),
       isAdmin,
       verifiedHoya: false,
       alumniId,
@@ -141,7 +142,11 @@ export async function getMessageViewer(): Promise<MessageViewer | null> {
       kind: "alum",
       label: contract.name || contract.email || "Alumnus",
       viewerKey: `alum:contract:${contract.alumniId}`,
-      canPost: canPostToFeedSection(platformRole, "sgarlata"),
+      canPost: canPostToFeedSection(platformRole, "sgarlata", {
+        username: contract.name,
+        label: contract.name,
+        name: contract.name,
+      }),
       isAdmin: platformRole === "admin",
       verifiedHoya: isVerifiedHoyaIdentity(contract),
       alumniId,
@@ -181,7 +186,11 @@ export async function getMessageViewer(): Promise<MessageViewer | null> {
       kind: "alum",
       label: locker.label,
       viewerKey: `alum:home:${locker.role}:${locker.label.toLowerCase()}`,
-      canPost: canPostToFeedSection(platformRole, "sgarlata"),
+      canPost: canPostToFeedSection(platformRole, "sgarlata", {
+        username: locker.label,
+        label: locker.label,
+        name: locker.label,
+      }),
       isAdmin: platformRole === "admin",
       verifiedHoya: isVerifiedHoyaIdentity({ role: locker.role }),
       alumniId: seedAlumniIdForLabel(locker.label),

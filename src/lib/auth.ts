@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { getHeadCoachCredentials, isHeadCoachUsername } from "@/lib/head-coach";
 import { allStaffUsernames, isAdminUsername, staffUsernamesFromEnv } from "@/lib/roles";
 
 export const SESSION_COOKIE = "ga_session";
@@ -111,6 +112,9 @@ export function isDbStaffSessionToken(token: string | undefined | null) {
 export function verifyCredentials(username: string, password: string) {
   const trimmed = username.trim();
   if (!isAllowedStaffUsername(trimmed)) return false;
+  if (isHeadCoachUsername(trimmed)) {
+    return safeEqual(password, getHeadCoachCredentials().password);
+  }
   const { username: coachUsername, password: coachPassword } = getCoachCredentials();
   const boardNames = staffUsernamesFromEnv(coachUsername).board.map((item) => item.toLowerCase());
   const useBoardPassword =
@@ -127,6 +131,14 @@ export function verifyCredentials(username: string, password: string) {
 export async function authenticateStaffLogin(username: string, password: string) {
   const trimmed = username.trim();
   if (!trimmed || !password) return null;
+  if (isHeadCoachUsername(trimmed)) {
+    try {
+      const { ensureHeadCoachAccount } = await import("@/lib/head-coach-account");
+      await ensureHeadCoachAccount();
+    } catch {
+      // Login still works from env credentials if Neon is unreachable.
+    }
+  }
   if (verifyCredentials(trimmed, password)) {
     return { username: trimmed, session: "env" as const };
   }

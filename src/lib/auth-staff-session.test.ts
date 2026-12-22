@@ -11,6 +11,8 @@ test("env staff session tokens still round-trip for allowlisted usernames", () =
   const token = createSessionToken("Hoyas");
   assert.equal(readSessionUsername(token), "Hoyas");
   assert.equal(isDbStaffSessionToken(token), false);
+  const headCoach = createSessionToken("HeadCoach");
+  assert.equal(readSessionUsername(headCoach), "HeadCoach");
 });
 
 test("DB Development staff session tokens validate without env allowlist", () => {
